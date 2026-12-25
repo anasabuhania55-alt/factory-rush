@@ -55,7 +55,7 @@
       say("Sign in is not ready yet.");
       return;
     }
-    google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential });
+    google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential, nonce: state }); // PlayFab بيرفض التوكن بدون nonce
     google.accounts.id.renderButton(document.getElementById("button"), { theme: "filled_blue", size: "large", text: "signin_with", locale: "en" });
   }
 </script>
