@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Sign in - Factory Rush</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0b2a4f; font-family: system-ui, sans-serif; color: #fff; }
+  main { box-sizing: border-box; width: min(92vw, 360px); padding: 32px 24px; text-align: center; }
+  h1 { margin: 0 0 8px; font-size: 26px; }
+  p { margin: 0 0 24px; line-height: 1.5; color: #d5e2f5; }
+  #button { display: flex; justify-content: center; min-height: 44px; }
+  a { color: #ffd23f; }
+  small { display: block; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Factory Rush</h1>
+  <p id="text">Sign in to keep your progress on every device.</p>
+  <div id="button"></div>
+  <small><a href="../privacy.html">Privacy policy</a></small>
+</main>
+<script>
+  // رقم عميل قوقل: مش سر، بيبين لأي حدا بيفتح الصفحة
+  const CLIENT_ID = "";
+  // المواقع اللي مسموح نبعتلها نتيجة الدخول
+  const GAME_ORIGINS = ["https://html-classic.itch.zone", "https://html.itch.zone"];
+
+  const params = new URLSearchParams(location.search);
+  const state = params.get("state") || "";
+  const inApp = params.get("mode") === "app";
+  const origin = params.get("origin") || "";
+  const local = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+  const allowed = GAME_ORIGINS.includes(origin) || (local.test(location.origin) && local.test(origin));
+  const say = text => { document.getElementById("text").textContent = text; };
+
+  function onCredential(response) {
+    if (inApp) {
+      location.href = "factoryrush://signin?state=" + encodeURIComponent(state) + "&token=" + encodeURIComponent(response.credential);
+      say("Done! You can go back to the game.");
+      return;
+    }
+    window.opener.postMessage({ type: "factoryrush-signin", state: state, token: response.credential }, origin);
+    window.close();
+  }
+
+  function start() {
+    if (!/^[0-9a-f]{32}$/.test(state) || (!inApp && (!allowed || !window.opener))) {
+      say("Please open this page from the game.");
+      return;
+    }
+    if (!CLIENT_ID) {
+      say("Sign in is not ready yet.");
+      return;
+    }
+    google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential });
+    google.accounts.id.renderButton(document.getElementById("button"), { theme: "filled_blue", size: "large", text: "signin_with", locale: "en" });
+  }
+</script>
+<script src="https://accounts.google.com/gsi/client" onload="start()" onerror="say('No connection. Please try again.')"></script>
+</body>
+</html>
